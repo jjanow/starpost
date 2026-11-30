@@ -1,4 +1,4 @@
-# (Working title: name TBD)
+# Starpost
 
 A fast, native, cross-platform email and calendar client for Linux, Windows and macOS, with Outlook-level mail and
 calendar features and a custom retro-futurist console interface.

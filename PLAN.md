@@ -1,4 +1,4 @@
-# Email & Calendar Client: Plan
+# Starpost: Plan
 
 A fast, native, cross-platform email and calendar client with Outlook-level mail and calendar features, built for a
 Linux desktop first (KDE Plasma), and shipped for Windows and macOS too. It replaces an Electron wrapper around the
@@ -12,9 +12,8 @@ follow the phase order, and add every decision to the Decisions log at the end.
 - **Branding and legal (standing constraints; never relax them):**
   - The public name, window title, package names, desktop entry, icons, store listings and docs must not use the
     names or terms of any TV/film franchise or its fictional interface, ships, organisations or devices, nor its
-    insignia. The repo folder name is local only and is not the product name. The app name is still TBD; use the
-    placeholder `appname` (package) / `AppName` (display) until it is chosen, and keep it in one constants module so
-    renaming is one edit.
+    insignia. The app is named Starpost (package `starpost`, display `Starpost`); keep the name in one constants
+    module so a rename stays one edit.
   - Build every UI element as our own component in the general style. Do not trace, copy or screenshot-match
     screen-used graphics, and do not download fan-made asset packs.
   - No sounds taken from any show. Sounds, if any, are original or CC0 with the source recorded in `licenses/`.
@@ -70,7 +69,7 @@ follow the phase order, and add every decision to the Decisions log at the end.
   - HTML-to-text and snippet generation for the list and FTS index.
   - Bulk import of IMAP FETCH responses.
   HTML sanitising uses `nh3` (Python binding of the Rust `ammonia` crate) from the start.
-  The Rust crate lives in `rust/` and builds into one extension module (`appname._native`). Every native function
+  The Rust crate lives in `rust/` and builds into one extension module (`starpost._native`). Every native function
   has a pure-Python fallback with the same tests, so development works without a Rust toolchain.
 - Key Python libraries (verify current versions and licenses at Phase 0): `msal` (Microsoft OAuth),
   `google-auth` / `google-auth-oauthlib` (Google OAuth), `httpx` (HTTP/2 client for Graph and Google APIs),
@@ -93,9 +92,9 @@ Two processes, one executable.
                                                            └──────────────────────────────────────────────────┘
 ```
 
-1. **One executable, two roles.** `appname` with no arguments opens the window and starts the sync service in the
+1. **One executable, two roles.** `starpost` with no arguments opens the window and starts the sync service in the
    background if it is not running (single-instance lock; a second launch focuses the existing window). The
-   service role is started by the app itself (`appname --service`, never typed by users) and can also run at login
+   service role is started by the app itself (`starpost --service`, never typed by users) and can also run at login
    for notifications while the window is closed ("Run in background" setting, tray icon).
 2. **Sync service is the only writer** to the store. The UI opens the database read-only and gets change
    notifications over IPC, so the UI never blocks on network or writes.
@@ -118,11 +117,11 @@ Two processes, one executable.
 8. **Secrets** (refresh tokens, app passwords) in the OS keychain via `keyring` (Secret Service/KWallet on Linux,
    Credential Manager on Windows, Keychain on macOS). Never in config files or logs.
 9. **Per-user profile** in standard folders via `platformdirs` (same convention as personal-dashboard):
-   - Linux: `~/.config/appname` (config TOML), `~/.local/share/appname` (store, bodies), `~/.cache/appname`
-   - Windows: `%APPDATA%\AppName`, `%LOCALAPPDATA%\AppName`
-   - macOS: `~/Library/Application Support/AppName`, `~/Library/Caches/AppName`
+   - Linux: `~/.config/starpost` (config TOML), `~/.local/share/starpost` (store, bodies), `~/.cache/starpost`
+   - Windows: `%APPDATA%\Starpost`, `%LOCALAPPDATA%\Starpost`
+   - macOS: `~/Library/Application Support/Starpost`, `~/Library/Caches/Starpost`
 10. **Shared core package.** The connectors, data models, store schema and API client are a separate,
-    UI-free package (`appname-core`) in this repo (`core/`), so the personal-dashboard can import it.
+    UI-free package (`starpost-core`) in this repo (`core/`), so the personal-dashboard can import it.
 
 ## Connectors
 
@@ -202,7 +201,7 @@ Required (the reason this project exists):
 - Message content keeps a neutral, readable look inside the frame: HTML mail is shown as its sender designed it.
 - Animation is subtle and short (≤150 ms), and turns off with the OS "reduce motion" setting.
 - Component library in `app/qml/components/` (Elbow, PillButton, Bar, Panel, Readout, ListRow, etc.), built and
-  previewed in a component gallery window (`appname --gallery`, a developer flag) before screens use them.
+  previewed in a component gallery window (`starpost --gallery`, a developer flag) before screens use them.
 
 ## Outlook parity checklist (email + calendar)
 
@@ -239,7 +238,7 @@ The dashboard (Python + PySide6/QML, sibling repo) plans tiles for email summary
 (parsed from carrier emails) and birthdays, each with Google, Microsoft or IMAP/CalDAV providers. Decided: **both**
 integration paths.
 
-1. **Shared library (`appname-core`)**: the connectors, OAuth helpers, models and API client as a UI-free Python
+1. **Shared library (`starpost-core`)**: the connectors, OAuth helpers, models and API client as a UI-free Python
    package. The dashboard can use it directly when this client is not installed (it then manages its own login).
 2. **Local API from the running sync service (preferred by the dashboard when available)**, so accounts are signed
    in once, in the mail client:
@@ -281,8 +280,8 @@ integration paths.
 ## Repo layout (target)
 
 ```
-core/                 appname-core: connectors, models, store schema, sync engine, API client (no Qt UI imports)
-  appname_core/
+core/                 starpost-core: connectors, models, store schema, sync engine, API client (no Qt UI imports)
+  starpost_core/
     connectors/       graph.py, gmail.py, gcal.py, imap.py, smtp.py, caldav.py
     auth/             microsoft.py, google.py, keychain.py
     store/            schema.sql, migrations/, db.py, fts.py
@@ -290,13 +289,13 @@ core/                 appname-core: connectors, models, store schema, sync engin
     parsing/          mime.py (Python fallback), tracking.py, ical.py
     api/              server.py, client.py, models.py
 app/                  the desktop app (service role + UI role)
-  appname/
+  starpost/
     main.py           entry point, single instance, role switch
     service/          sync service host, IPC server, D-Bus, notifications, tray
     ui/               Python view models exposed to QML
     qml/              screens/ and components/
     theme/            tokens.toml, themes
-rust/                 PyO3 crate -> appname._native (optional speedups)
+rust/                 PyO3 crate -> starpost._native (optional speedups)
 packaging/            pyinstaller/nuitka specs, AppImage, Flatpak manifest, Windows installer, macOS, icons
 docs/                 user guide, OAuth setup (bring your own client ID), api.md, architecture.md
 licenses/             third-party licenses, fonts, sounds
@@ -367,7 +366,7 @@ operators, print, keyboard presets, accessibility pass, Light/High-contrast/Plai
 account setup wizard, user guide.
 
 ### Phase 6: Dashboard integration
-1. Split out and version `appname-core` as an installable package.
+1. Split out and version `starpost-core` as an installable package.
 2. Local API v1 (socket + optional TCP), client-token approval UI, D-Bus signals, SSE stream, `docs/api.md`.
 3. Package-tracking parser and birthdays endpoint.
 4. Write (or hand over a spec for) the dashboard's provider using the API, with the shared-library fallback.
@@ -406,7 +405,7 @@ release notes, docs site or docs folder complete, v1.0.
 - Packaging: normal installers/AppImage, launches like any app, auto-updates on all platforms; packaging and update
   proven in Phase 0 before features.
 - Repo: public, MIT, non-commercial.
-- App name: TBD (placeholder `appname` / `AppName`); must not reference any franchise. The folder name is not the
-  product name.
+- App name: Starpost (package `starpost`, display `Starpost`; repo `starpost`). Chosen to avoid any franchise
+  reference.
 - UI style: original retro-futurist console design built from our own components, openly licensed fonts, no
   third-party sounds or assets.
